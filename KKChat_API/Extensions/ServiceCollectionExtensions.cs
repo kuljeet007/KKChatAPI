@@ -63,6 +63,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IChatRepository, ChatRepository>();
         services.AddScoped<IMediaRepository, MediaRepository>();
         services.AddScoped<IGroupFeaturesRepository, GroupFeaturesRepository>();
+        services.AddScoped<IE2EERepository, E2EERepository>();
+        services.AddSingleton<ISealedSenderService, SealedSenderService>();
         services.AddHostedService<ScheduledMessageDispatcher>();
         services.AddSingleton<IImageProcessingService, ImageProcessingService>();
         services.AddHttpClient<ILinkPreviewService, LinkPreviewService>(client =>
