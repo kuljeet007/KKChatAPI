@@ -33,6 +33,11 @@ public static class ServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+        services.AddOptions<WhatsAppOtpOptions>()
+            .Bind(config.GetSection(WhatsAppOtpOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
         return services;
     }
 
@@ -57,6 +62,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
         services.AddSingleton<IStorageService, LocalStorageService>();
+        services.AddHttpClient<IWhatsAppOtpService, MsgClubWhatsAppOtpService>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(15);
+        });
         return services;
     }
 

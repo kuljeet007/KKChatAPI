@@ -52,4 +52,12 @@ public sealed class SecurityTests
         Assert.Equal(deviceId.ToString(), parsed.Claims.First(c => c.Type == "device_id").Value);
         Assert.Equal("kuljeet", parsed.Claims.First(c => c.Type == "username").Value);
     }
+
+    [Fact]
+    public void WhatsAppOtp_NormalizeMobile_Formats_Indian_And_Intl_Numbers()
+    {
+        Assert.Equal("919876543210", KKChat_API.Services.MsgClubWhatsAppOtpService.NormalizeMobile("9876543210"));
+        Assert.Equal("919876543210", KKChat_API.Services.MsgClubWhatsAppOtpService.NormalizeMobile("+91 98765-43210"));
+        Assert.Equal("14155552671", KKChat_API.Services.MsgClubWhatsAppOtpService.NormalizeMobile("+1 415-555-2671"));
+    }
 }

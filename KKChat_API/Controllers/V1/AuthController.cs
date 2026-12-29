@@ -4,6 +4,7 @@ using KKChat_API.Models.Common;
 using KKChat_API.Models.DTOs;
 using KKChat_API.Repositories;
 using KKChat_API.Security;
+using KKChat_API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -17,6 +18,7 @@ public sealed class AuthController(
     IAuthRepository authRepo,
     IUserRepository userRepo,
     IJwtTokenService jwtService,
+    IWhatsAppOtpService whatsAppOtp,
     IOptions<JwtOptions> jwtOptions,
     TimeProvider timeProvider,
     IWebHostEnvironment env,
@@ -35,12 +37,24 @@ public sealed class AuthController(
             return ToProblem(ApiError.BadRequest("VALIDATION_ERROR", check.Errors[0].ErrorMessage));
 
         var normalized = request.Target.Trim().ToLowerInvariant();
-        var code = env.IsDevelopment() ? "123456" : CryptoHelpers.GenerateOtp6();
+        var isEmail = normalized.Contains('@');
+        var useRealWhatsApp = !isEmail && whatsAppOtp.IsConfigured;
+        var code = useRealWhatsApp ? CryptoHelpers.GenerateOtp6() : (env.IsDevelopment() ? "123456" : CryptoHelpers.GenerateOtp6());
         var expiresAt = timeProvider.GetUtcNow().UtcDateTime.AddMinutes(5);
 
         await authRepo.CreateOtpAsync(normalized, CryptoHelpers.Sha256Hex(code), request.Purpose, expiresAt, ct);
-        logger.LogInformation("OTP issued for {Target} (Purpose={Purpose}, DevMode={IsDev})", normalized, request.Purpose, env.IsDevelopment());
 
+        if (useRealWhatsApp)
+        {
+            var dispatched = await whatsAppOtp.SendOtpAsync(normalized, code, ct);
+            if (!dispatched)
+                return ToProblem(ApiError.Internal("OTP_SEND_FAILED", "Could not deliver OTP via WhatsApp right now. Please retry."));
+
+            logger.LogInformation("WhatsApp OTP dispatched for phone target (Purpose={Purpose})", request.Purpose);
+            return Ok(new SendOtpResponse(true, 300, null));
+        }
+
+        logger.LogInformation("OTP issued for {Target} (Purpose={Purpose}, DevFallback={IsDev})", normalized, request.Purpose, env.IsDevelopment());
         return Ok(new SendOtpResponse(true, 300, env.IsDevelopment() ? code : null));
     }
 

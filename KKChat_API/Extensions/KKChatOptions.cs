@@ -41,3 +41,15 @@ public sealed class MqttPushOptions
     public int WebSocketPort { get; init; } = 443;
     public string? BrokerHost { get; init; }
 }
+
+public sealed class WhatsAppOtpOptions
+{
+    public const string SectionName = "WhatsAppOtp";
+    public bool Enabled { get; init; } = false;
+    public string ApiUrl { get; init; } = "https://msg.msgclub.net/rest/services/sendSMS/v2/sendtemplate";
+    public string? AuthKey { get; init; }
+    public string? SenderId { get; init; }
+    public string TemplateName { get; init; } = "otp_template";
+    public string LanguageCode { get; init; } = "en";
+    public string DefaultCountryCode { get; init; } = "91";
+}
