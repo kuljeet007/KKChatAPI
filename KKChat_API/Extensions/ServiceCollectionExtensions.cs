@@ -60,6 +60,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISqlExecutor, SqlExecutor>();
         services.AddScoped<IAuthRepository, AuthRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IChatRepository, ChatRepository>();
+        services.AddSingleton<IPresenceService, PresenceService>();
+        services.AddSingleton<IBackgroundEventQueue, BackgroundEventQueue>();
+        services.AddHostedService<BackgroundEventWorker>();
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
         services.AddSingleton<IStorageService, LocalStorageService>();
         services.AddHttpClient<IWhatsAppOtpService, MsgClubWhatsAppOtpService>(client =>
