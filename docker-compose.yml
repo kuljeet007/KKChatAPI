@@ -1,0 +1,81 @@
+services:
+  kkchat-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kkchat-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__KKChatDb: ${KKCHAT_DB_CONN}
+      JWT__Issuer: KKChatAPI
+      JWT__Audience: KKChatClient
+      JWT__SigningKey: ${JWT_SIGNING_KEY}
+      WhatsAppOtp__Enabled: "true"
+      WhatsAppOtp__AuthKey: ${MSGCLUB_AUTH_KEY}
+      WhatsAppOtp__SenderId: ${MSGCLUB_SENDER_ID}
+      KKPush__Enabled: "true"
+      KKPush__BrokerHost: mosquitto
+      KKPush__TcpPort: "1883"
+      WebRTC__StunUrl: stun:${PUBLIC_DOMAIN}:3478
+      WebRTC__TurnUrl: turn:${PUBLIC_DOMAIN}:3478
+      WebRTC__TurnSecret: ${COTURN_SECRET}
+      LiveKit__Url: wss://${PUBLIC_DOMAIN}/livekit
+      LiveKit__ApiKey: ${LIVEKIT_API_KEY}
+      LiveKit__ApiSecret: ${LIVEKIT_API_SECRET}
+      Storage__Provider: ${STORAGE_PROVIDER:-Local}
+      Storage__Endpoint: ${R2_ENDPOINT:-}
+      Storage__BucketName: ${R2_BUCKET:-}
+      Storage__AccessKey: ${R2_ACCESS_KEY:-}
+      Storage__SecretKey: ${R2_SECRET_KEY:-}
+    volumes:
+      - kkchat_media:/app/ChatMedia
+    depends_on:
+      - redis
+      - mosquitto
+
+  redis:
+    image: redis:7-alpine
+    container_name: kkchat-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: kkchat-kkpush-mqtt
+    restart: unless-stopped
+    ports:
+      - "8883:8883"
+    volumes:
+      - ./deploy/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mqtt_data:/mosquitto/data
+
+  coturn:
+    image: coturn/coturn:latest
+    container_name: kkchat-coturn
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - --listening-port=3478
+      - --use-auth-secret
+      - --static-auth-secret=${COTURN_SECRET}
+      - --realm=${PUBLIC_DOMAIN}
+      - --fingerprint
+
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: kkchat-livekit
+    restart: unless-stopped
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+
+volumes:
+  kkchat_media:
+  redis_data:
+  mqtt_data:
