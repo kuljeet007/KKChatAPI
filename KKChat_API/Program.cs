@@ -42,6 +42,15 @@ if (app.Environment.IsDevelopment())
         options.WithTitle("KKChat API v1")
                .WithTheme(ScalarTheme.Moon);
     });
+
+    // Friendly redirects so hitting / or old /swagger opens Scalar API docs immediately
+    app.MapGet("/", () => Results.Redirect("/scalar/v1")).ExcludeFromDescription();
+    app.MapGet("/swagger", () => Results.Redirect("/scalar/v1")).ExcludeFromDescription();
+    app.MapGet("/swagger/index.html", () => Results.Redirect("/scalar/v1")).ExcludeFromDescription();
+}
+else
+{
+    app.MapGet("/", () => Results.Ok(new { app = "KKChat API", status = "running" })).ExcludeFromDescription();
 }
 
 var mediaRoot = Path.GetFullPath(app.Configuration["Storage:LocalRootPath"] ?? "ChatMedia");
