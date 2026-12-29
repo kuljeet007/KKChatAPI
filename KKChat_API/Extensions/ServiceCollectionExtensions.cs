@@ -62,6 +62,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();
         services.AddScoped<IMediaRepository, MediaRepository>();
+        services.AddScoped<IGroupFeaturesRepository, GroupFeaturesRepository>();
+        services.AddHostedService<ScheduledMessageDispatcher>();
         services.AddSingleton<IImageProcessingService, ImageProcessingService>();
         services.AddHttpClient<ILinkPreviewService, LinkPreviewService>(client =>
         {
