@@ -40,9 +40,9 @@
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageReference Include="Serilog.AspNetCore" Version="11.0.1" />
 
-    <!-- Media, BlurHash & Link Previews -->
-    <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
-    <PackageReference Include="Blurhash.ImageSharp" Version="4.1.1" />
+    <!-- Media, BlurHash & Link Previews (100% Free MIT — Zero License Key Required) -->
+    <PackageReference Include="SkiaSharp" Version="4.153.1" />
+    <PackageReference Include="Blurhash.Core" Version="4.2.1" />
     <PackageReference Include="AngleSharp" Version="1.11.3" />
     <PackageReference Include="AWSSDK.S3" Version="4.0.24" />
 
