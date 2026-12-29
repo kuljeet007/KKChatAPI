@@ -1,55 +1,59 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net5.0</TargetFramework>
-    <UserSecretsId>b0a74910-83c5-451e-bb6e-b5ceef5ac4be</UserSecretsId>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-    <Optimize>True</Optimize>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-    <Optimize>False</Optimize>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>15</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <UserSecretsId>kkchat-api-dev-secrets</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Controllers\clsController.cs" />
-    <Compile Remove="Controllers\WeatherForecastController.cs" />
-    <Compile Remove="Services\Masters\svcMaster.cs" />
-    <Compile Remove="WeatherForecast.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Dapper" Version="2.0.35" />
-    <PackageReference Include="MailKit" Version="2.10.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="3.1.7" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.2.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="3.1.7" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="3.1.7" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="3.1.7" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="3.1.7">
+    <!-- Data Access (Stored Procedures, TVPs, Functions via Dapper + EF Core Identity) -->
+    <PackageReference Include="Dapper" Version="2.1.100" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.4" />
-    <PackageReference Include="NuGet.CommandLine" Version="5.6.0">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="QRCoder" Version="1.8.0" />
-    <PackageReference Include="Razorpay" Version="3.3.2" />
-    <PackageReference Include="SixLabors.ImageSharp" Version="2.1.9" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="5.5.1" />
-    <PackageReference Include="System.Drawing.Common" Version="5.0.3" />
-  </ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.1" />
 
-  <ItemGroup>
-    <Folder Include="MemberImages\Thumbnails\" />
-    <Folder Include="MemberImages\Thumbnails_300\" />
-    <Folder Include="ItemImages\" />
-    <Folder Include="Blogs\" />
-  </ItemGroup>
+    <!-- Auth & Cryptography -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.26.0" />
+    <PackageReference Include="NSec.Cryptography" Version="26.4.0" />
 
+    <!-- Real-Time SignalR & Distributed Caching -->
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="11.0.1" />
+    <PackageReference Include="StackExchange.Redis" Version="3.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" Version="11.1.0" />
+
+    <!-- OpenAPI 3.2 & Scalar Interactive Docs -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+    <PackageReference Include="Scalar.AspNetCore" Version="3.4.1" />
+
+    <!-- Validation & Structured Logging -->
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <PackageReference Include="Serilog.AspNetCore" Version="11.0.1" />
+
+    <!-- Media, BlurHash & Link Previews -->
+    <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
+    <PackageReference Include="Blurhash.ImageSharp" Version="4.1.1" />
+    <PackageReference Include="AngleSharp" Version="1.11.3" />
+    <PackageReference Include="AWSSDK.S3" Version="4.0.24" />
+
+    <!-- 100% FCM-Free Self-Hosted Push (MQTT5 + Direct iOS APNs + WebPush) -->
+    <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
+    <PackageReference Include="dotAPNS" Version="4.6.0" />
+    <PackageReference Include="WebPush" Version="1.0.13" />
+
+    <!-- Group Voice/Video Calling SFU (LiveKit) & Optional Email OTP -->
+    <PackageReference Include="Livekit.Server.Sdk.Dotnet" Version="1.2.8" />
+    <PackageReference Include="MailKit" Version="5.2.1" />
+  </ItemGroup>
 
 </Project>

@@ -1,14 +1,17 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 
-namespace KKChat_API.Authentication
+namespace KKChat_API.Authentication;
+
+public sealed class ApplicationUser : IdentityUser<Guid>
 {
-    public class ApplicationUser : IdentityUser
-    {
-        public string FirstName { get; set; }
-        public string LastName { get; set; }
-    }
+    public string DisplayName { get; set; } = string.Empty;
+    public string UsernameHandle { get; set; } = string.Empty;
+    public string? About { get; set; }
+    public string? AvatarUrl { get; set; }
+    public string? AvatarThumbUrl { get; set; }
+    public bool IsOnline { get; set; }
+    public DateTime? LastSeenAt { get; set; }
+    public bool IsDeleted { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }

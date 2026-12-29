@@ -1,26 +1,57 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
+using KKChat_API.Extensions;
+using KKChat_API.Hubs;
+using KKChat_API.Middleware;
+using Scalar.AspNetCore;
+using Serilog;
 
-namespace KKChat_API
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog((ctx, lc) => lc
+    .ReadFrom.Configuration(ctx.Configuration)
+    .Enrich.FromLogContext()
+    .WriteTo.Console());
+
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+builder.Services
+    .AddKKChatOptions(builder.Configuration)
+    .AddKKChatDatabase(builder.Configuration)
+    .AddKKChatAuth(builder.Configuration)
+    .AddKKChatSignalR()
+    .AddKKChatSecurityAndPerf();
+
+builder.Services.AddControllers();
+builder.Services.AddOpenApi("v1");
+builder.Services.AddHealthChecks();
+
+var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseSerilogRequestLogging();
+app.UseResponseCompression();
+
+if (app.Environment.IsDevelopment())
 {
-    public class Program
+    app.MapOpenApi();
+    app.MapScalarApiReference(options =>
     {
-        public static void Main(string[] args)
-        {
-            CreateHostBuilder(args).Build().Run();
-        }
-
-        public static IHostBuilder CreateHostBuilder(string[] args) =>
-            Host.CreateDefaultBuilder(args)
-                .ConfigureWebHostDefaults(webBuilder =>
-                {
-                    webBuilder.UseStartup<Startup>();
-                });
-    }
+        options.WithTitle("KKChat API v1")
+               .WithTheme(ScalarTheme.Moon);
+    });
 }
+
+app.UseCors("KKChatCors");
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapHealthChecks("/health/live");
+app.MapControllers();
+app.MapHub<ChatHub>("/hubs/chatHub");
+app.MapHub<CallHub>("/hubs/callHub");
+
+app.Run();
+
+// Expose Program class for WebApplicationFactory integration tests
+public partial class Program;

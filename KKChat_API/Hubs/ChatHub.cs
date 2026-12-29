@@ -1,22 +1,26 @@
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
-namespace KKChat_API.Hubs
-{
-    /// <summary>
-    /// Starter SignalR hub for KKChat real-time messaging.
-    /// Feature methods (messages, typing, presence, receipts, calls) will be added after planning.
-    /// </summary>
-    public class ChatHub : Hub
-    {
-        public override async Task OnConnectedAsync()
-        {
-            await base.OnConnectedAsync();
-        }
+namespace KKChat_API.Hubs;
 
-        public override async Task OnDisconnectedAsync(System.Exception exception)
-        {
-            await base.OnDisconnectedAsync(exception);
-        }
+/// <summary>
+/// Real-time messaging hub for KKChat (SignalR 11 + MessagePack + JWT refresh).
+/// Core SendMessage / Receipts / Typing / Reactions / Sync handlers are added in Phase 2.
+/// </summary>
+[Authorize]
+public sealed class ChatHub(ILogger<ChatHub> logger) : Hub
+{
+    public override async Task OnConnectedAsync()
+    {
+        logger.LogDebug("ChatHub connected: {ConnectionId} User={User}", Context.ConnectionId, Context.UserIdentifier);
+        await base.OnConnectedAsync();
     }
+
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        logger.LogDebug("ChatHub disconnected: {ConnectionId} User={User}", Context.ConnectionId, Context.UserIdentifier);
+        await base.OnDisconnectedAsync(exception);
+    }
+
+    public Task Heartbeat() => Task.CompletedTask;
 }
