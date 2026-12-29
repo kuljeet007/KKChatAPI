@@ -61,6 +61,15 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAuthRepository, AuthRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();
+        services.AddScoped<IMediaRepository, MediaRepository>();
+        services.AddSingleton<IImageProcessingService, ImageProcessingService>();
+        services.AddHttpClient<ILinkPreviewService, LinkPreviewService>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(6);
+        }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+        {
+            AllowAutoRedirect = false // Prevent SSRF redirect bypasses to private IPs!
+        });
         services.AddSingleton<IPresenceService, PresenceService>();
         services.AddSingleton<IBackgroundEventQueue, BackgroundEventQueue>();
         services.AddHostedService<BackgroundEventWorker>();
