@@ -1,6 +1,8 @@
+using KKChat_API.Database;
 using KKChat_API.Extensions;
 using KKChat_API.Hubs;
 using KKChat_API.Middleware;
+using Microsoft.Extensions.FileProviders;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -33,6 +35,7 @@ app.UseResponseCompression();
 
 if (app.Environment.IsDevelopment())
 {
+    await DbInitializer.InitializeAsync(app.Configuration, app.Logger);
     app.MapOpenApi();
     app.MapScalarApiReference(options =>
     {
@@ -40,6 +43,14 @@ if (app.Environment.IsDevelopment())
                .WithTheme(ScalarTheme.Moon);
     });
 }
+
+var mediaRoot = Path.GetFullPath(app.Configuration["Storage:LocalRootPath"] ?? "ChatMedia");
+Directory.CreateDirectory(mediaRoot);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(mediaRoot),
+    RequestPath = "/ChatMedia"
+});
 
 app.UseCors("KKChatCors");
 app.UseRateLimiter();

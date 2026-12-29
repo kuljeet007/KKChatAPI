@@ -3,6 +3,8 @@ using System.Threading.RateLimiting;
 using FluentValidation;
 using KKChat_API.Authentication;
 using KKChat_API.Repositories;
+using KKChat_API.Security;
+using KKChat_API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
@@ -51,6 +53,10 @@ public static class ServiceCollectionExtensions
             .AddDefaultTokenProviders();
 
         services.AddSingleton<ISqlExecutor, SqlExecutor>();
+        services.AddScoped<IAuthRepository, AuthRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddSingleton<IJwtTokenService, JwtTokenService>();
+        services.AddSingleton<IStorageService, LocalStorageService>();
         return services;
     }
 
