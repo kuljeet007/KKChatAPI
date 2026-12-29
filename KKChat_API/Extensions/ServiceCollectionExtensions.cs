@@ -65,8 +65,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IGroupFeaturesRepository, GroupFeaturesRepository>();
         services.AddScoped<IE2EERepository, E2EERepository>();
         services.AddScoped<ICallRepository, CallRepository>();
+        services.AddScoped<IPushRepository, PushRepository>();
         services.AddSingleton<ISealedSenderService, SealedSenderService>();
         services.AddSingleton<ITurnCredentialsService, TurnCredentialsService>();
+        services.AddHostedService<KKPushDispatcherService>();
+        services.AddHostedService<CleanupBackgroundWorker>();
         services.AddHostedService<ScheduledMessageDispatcher>();
         services.AddSingleton<IImageProcessingService, ImageProcessingService>();
         services.AddHttpClient<ILinkPreviewService, LinkPreviewService>(client =>
